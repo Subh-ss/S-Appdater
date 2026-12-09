@@ -75,8 +75,13 @@ class AppInstallerEngine(
             }
 
             onProgress(pkg, "Downloading…")
-            val downloadedFile = downloadManager.downloadToCache(pkg, url).getOrElse { ex ->
-                results += BatchInstallItemResult.Failed(pkg, ex.message ?: "Download failed")
+            val downloadResult = downloadManager.downloadToCache(pkg, url)
+            val downloadedFile = downloadResult.getOrNull()
+            if (downloadedFile == null) {
+                results += BatchInstallItemResult.Failed(
+                    pkg,
+                    downloadResult.exceptionOrNull()?.message ?: "Download failed"
+                )
                 continue
             }
 

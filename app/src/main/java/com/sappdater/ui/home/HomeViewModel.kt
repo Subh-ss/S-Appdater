@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.pm.PackageManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.sappdater.BuildConfig
 import com.sappdater.SAppdaterApp
 import com.sappdater.data.install.BatchInstallItemResult
 import com.sappdater.data.local.SourceType
@@ -48,7 +49,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     init {
         runCatching { Shizuku.addRequestPermissionResultListener(shizukuPermissionListener) }
         refreshPermissions()
-        refreshAll()
+        viewModelScope.launch {
+            repository.ensureSelfTracked(BuildConfig.APPLICATION_ID)
+            refreshAll()
+        }
     }
 
     override fun onCleared() {
@@ -121,7 +125,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateAll() {
-        val ready = apps.value.filter { it.hasUpdate && !it.requiresManualTelegramAction }
+        val ready = apps.value
+            .filter { it.hasUpdate && !it.requiresManualTelegramAction }
+            .sortedBy { it.entity.packageName == BuildConfig.APPLICATION_ID }
         if (ready.isEmpty()) {
             _uiState.update { it.copy(statusBanner = "All direct-download apps are up to date") }
             return

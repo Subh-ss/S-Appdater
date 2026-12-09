@@ -69,6 +69,19 @@ class UpdateRepository(
         )
     }
 
+    suspend fun ensureSelfTracked(selfPackageName: String) {
+        if (dao.getByPackageName(selfPackageName) == null) {
+            upsertTrackedApp(
+                packageName = selfPackageName,
+                displayName = "S Appdater",
+                sourceType = SourceType.GITHUB_RELEASE,
+                sourceUrl = "Subh-ss/S-Appdater",
+                assetFilterRegex = ".*\\.apk$",
+                pinnedCertSha256 = null
+            )
+        }
+    }
+
     suspend fun removeTrackedApp(packageName: String) {
         dao.deleteByPackageName(packageName)
     }
